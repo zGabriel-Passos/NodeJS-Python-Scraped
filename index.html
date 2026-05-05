@@ -1,6 +1,5 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,16 +7,17 @@
     <link rel="shortcut icon" href="http://89.221.215.30/cursor-teaser/sweetpinkmd.png" type="image/x-icon">
     <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
     <header>
         <h1>Scraped Node + Python - Cursores</h1>
+        <p>Galeria gerada a partir do arquivo JSON produzido pelo scraper em Python.</p>
     </header>
 
-
-    <div id="container"></div>
+    <main>
+        <p id="status-message" class="status-message" aria-live="polite">Preparando interface...</p>
+        <section id="container" aria-label="Lista de cursores"></section>
+    </main>
 
     <script src="script.js"></script>
 </body>
-
 </html>

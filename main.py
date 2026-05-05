@@ -1,72 +1,101 @@
+import json
+from pathlib import Path
+
 import requests
 from bs4 import BeautifulSoup
-import time
-import json
+
+BASE_URL = "https://www.rw-designer.com"
+DATA_FILE = Path("scraped.json")
+PAGES_TO_SCRAPE = range(1, 4)
+REQUEST_TIMEOUT = 15
 
 
-def scraped_urls(urls):
-    urls = "https://www.rw-designer.com"
+def build_page_url(page_number):
+    return f"{BASE_URL}/cursor-library/set-{page_number * 40}"
 
-    return urls
+
+def load_existing_items():
+    if not DATA_FILE.exists():
+        return []
+
+    try:
+        with DATA_FILE.open("r", encoding="utf-8") as file:
+            data = json.load(file)
+            return data if isinstance(data, list) else []
+    except (OSError, json.JSONDecodeError):
+        return []
+
+
+def save_items(items):
+    with DATA_FILE.open("w", encoding="utf-8") as file:
+        json.dump(items, file, indent=4, ensure_ascii=False)
+
+
+def scrape_page(page_number):
+    url = build_page_url(page_number)
+    print(f"Scraping da pagina {page_number}: {url}")
+
+    response = requests.get(url, timeout=REQUEST_TIMEOUT)
+    response.raise_for_status()
+
+    soup = BeautifulSoup(response.text, "html.parser")
+    headings = soup.select(".setname")
+    images = soup.select(".item > img")
+
+    page_items = []
+
+    for heading, image in zip(headings, images):
+        title = heading.get_text(strip=True)
+        image_path = image.get("src")
+
+        if not title or not image_path:
+            continue
+
+        link = (
+            f"{BASE_URL}{image_path}"
+            .replace("cursor-teaser", "cursor-set")
+            .replace(".png", "/")
+        )
+
+        page_items.append(
+            {
+                "titulo": title,
+                "imagem": f"{BASE_URL}{image_path}",
+                "link": link,
+            }
+        )
+
+    print(f"Encontrados {len(page_items)} cursores na pagina {page_number}")
+    return page_items
+
+
+def merge_without_duplicates(existing_items, new_items):
+    unique_items = {}
+
+    for item in existing_items + new_items:
+        link = item.get("link")
+        if link:
+            unique_items[link] = item
+
+    return list(unique_items.values())
 
 
 def main():
-    data_json = "scraped.json"
-    urls = 0
+    print("Iniciando coleta de cursores...")
+    items = load_existing_items()
+    scraped_items = []
 
-    print("conectando")
-    time.sleep(1)
-
-    print("conectado")
-    time.sleep(1)
-
-    for page in range(1, 4):
-        print("*")
-        print(f"Na página {page}")
-
-        url_data = scraped_urls(urls) + f"/cursor-library/set-{page * 40}"
-        print(f"Scraping the url {url_data}")
-        print(f"Encontrado {len(url_data)} cursores")
-
-        response = requests.get(url_data)
-
-        if response.status_code == 200:
-            soup = BeautifulSoup(response.text, "html.parser")
-            headings = soup.select(".setname")
-            images = soup.select(".item > img")
-
-        lista = []
-
+    for page_number in PAGES_TO_SCRAPE:
         try:
-            with open(data_json, "r", encoding="utf-8") as arquivo_leitura:
-                lista = json.load(arquivo_leitura)
-        except (IOError, json.JSONDecodeError):
-            pass
+            scraped_items.extend(scrape_page(page_number))
+        except requests.RequestException as error:
+            print(f"Erro ao processar a pagina {page_number}: {error}")
 
-        for heading, img in zip(headings, images):
-            texto = heading.text.strip()
-            img_url = img.get("src")
+    merged_items = merge_without_duplicates(items, scraped_items)
+    save_items(merged_items)
 
-            link = scraped_urls(urls) + img_url.replace(
-                "cursor-teaser", "cursor-set"
-            ).replace(".png", "/")
-
-            print(f"{texto}\n{img_url}\n {link}")
-
-            lista.append(
-                {
-                    "titulo": texto,
-                    "imagem": scraped_urls(urls) + img_url,
-                    "link": link,
-                }
-            )
-
-        with open(data_json, "w", encoding="utf-8") as arquivo:
-            print("Escrevendo o json")
-            json.dump(lista, arquivo, indent=4, ensure_ascii=False)
-
-    time.sleep(1)
-    print("Pronto")
+    print(f"Coleta finalizada com {len(merged_items)} itens salvos em {DATA_FILE}.")
 
 
-main()
+if __name__ == "__main__":
+    main()

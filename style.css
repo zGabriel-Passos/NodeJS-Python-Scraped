@@ -1,59 +1,120 @@
 body {
     font-family: Arial, Helvetica, sans-serif;
     margin: 0;
-    background-color: #eaeaea9b;
+    background-color: #f3f5f7;
+    color: #1f2933;
 }
 
 header {
-    background-color: #0077cc;
-    color: white;
+    background: linear-gradient(135deg, #0077cc, #005fa3);
+    color: #ffffff;
     text-align: center;
-    padding: 20px;
+    padding: 32px 20px;
+}
+
+header h1 {
+    margin: 0 0 8px;
+}
+
+header p {
+    margin: 0;
+    opacity: 0.9;
+}
+
+main {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px 16px 40px;
+}
+
+.status-message {
+    margin: 0 0 20px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    background-color: #e5edf5;
+    color: #24415c;
+    text-align: center;
+}
+
+.status-success {
+    background-color: #e7f7ee;
+    color: #11653a;
+}
+
+.status-warning {
+    background-color: #fff4db;
+    color: #8a6116;
+}
+
+.status-error {
+    background-color: #fdeaea;
+    color: #9f1f1f;
 }
 
 #container {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    padding: 10px;
-    text-align: center;
-    gap: 10px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
 }
 
 .itemCard {
-    width: 150px;
-    border: 1px solid #0000005e;
+    border: 1px solid #d5dde5;
     display: flex;
     align-items: center;
     flex-direction: column;
     justify-content: space-between;
-    gap: 10px;
-    padding: 10px;
-    background-color: #fff;
-    transition: all 0.3s;
+    gap: 12px;
+    padding: 16px;
+    background-color: #ffffff;
+    border-radius: 14px;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    text-align: center;
 }
 
 .itemCard:hover {
-    border: 1px solid #000000a3;
-    padding: 12px;
+    transform: translateY(-4px);
+    border-color: #90bfe8;
+    box-shadow: 0 14px 28px rgba(15, 23, 42, 0.1);
 }
 
-.itemCard span {
-    font-weight: 600;
+.itemCard .title {
+    font-weight: 700;
+    min-height: 42px;
+    display: flex;
+    align-items: center;
 }
 
 .itemCard img {
-    width: 80%;
-    padding: 10px;
-    background-color: #a9a9a927;
-    border-radius: 10px;
+    width: 100%;
+    max-width: 110px;
+    padding: 12px;
+    background-color: #f5f8fb;
+    border-radius: 12px;
+    object-fit: contain;
 }
 
 .itemCard a {
     color: #0077cc;
     text-decoration: none;
+    font-weight: 700;
 }
 
-.itemCard a:hover {
+.itemCard a:hover,
+.itemCard a:focus-visible {
     color: #03395f;
+}
+
+@media (max-width: 640px) {
+    header {
+        padding: 24px 16px;
+    }
+
+    main {
+        padding: 20px 12px 32px;
+    }
+
+    #container {
+        grid-template-columns: 1fr;
+    }
 }
